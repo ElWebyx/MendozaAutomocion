@@ -1281,3 +1281,9 @@ body { background: var(--black); color: rgba(255, 255, 255, 0.86); }
 /* Móvil: la tira de miniaturas no debe ensanchar la ficha más que la pantalla */
 .vd > * { min-width: 0; }
 @media (max-width: 820px) { .vd { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* Ordenador: la galería ocupa la altura de la ventana (no la de todo el texto) y se queda fija al bajar */
+@media (min-width: 821px) {
+  .vd { align-items: start !important; }
+  .vd__media { position: sticky; top: 0; height: min(calc(100svh - 32px), 760px); }
+}
