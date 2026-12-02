@@ -315,17 +315,13 @@
     $(".lightbox__count", lb).textContent = `${i + 1} / ${n}`;
     $$(".lightbox__nav", lb).forEach((b) => { b.hidden = n < 2; });
   }
-  let lbOpenedAt = 0;
   function lbOpen() {
-    lbOpenedAt = Date.now();
     lbShow(); lb.showModal();
     try { if (st().ficha && !st().lb) history.pushState({ ficha: st().ficha, lb: true }, "", location.href); } catch (e) {}
   }
   lb.addEventListener("close", () => { if (!fromPop && st().lb) history.back(); });
   const pct = (e) => { const r = lbImg.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100]; };
   lb.addEventListener("click", (e) => {
-    // En el móvil, el mismo toque que abre la foto llega también al visor: se ignora
-    if (Date.now() - lbOpenedAt < 500) return;
     if (e.target.closest(".lightbox__close")) lb.close();
     else if (e.target.closest(".lightbox__nav--prev")) galleryShow(gal.i - 1, -1);
     else if (e.target.closest(".lightbox__nav--next")) galleryShow(gal.i + 1, 1);
