@@ -219,18 +219,35 @@
   /* Enlace propio de cada coche: https://mendozaautomocion.com/?coche=ID */
   const carUrl = (v) => `${location.origin}${location.pathname}?coche=${encodeURIComponent(v.id)}`;
   let current = null;
-  function setUrl(v) {
+  function urlFor(v) {
+    const u = new URL(location.href);
+    if (v) u.searchParams.set("coche", v.id); else u.searchParams.delete("coche");
+    return u.pathname + u.search + u.hash;
+  }
+  function setUrl(v) { try { history.replaceState(null, "", urlFor(v)); } catch (e) {} }
+  /* Botón "atrás" del móvil/navegador: al abrir una ficha se añade un paso al historial,
+     así "atrás" cierra la ficha (o la foto ampliada) en vez de salir de la web */
+  const st = () => history.state || {};
+  let fromPop = false;
+  function pushFicha(v) {
     try {
-      const u = new URL(location.href);
-      if (v) u.searchParams.set("coche", v.id); else u.searchParams.delete("coche");
-      history.replaceState(null, "", u.pathname + u.search + u.hash);
+      if (st().ficha) { history.replaceState({ ficha: v.id }, "", urlFor(v)); return; }
+      history.replaceState(null, "", urlFor(null));
+      history.pushState({ ficha: v.id }, "", urlFor(v));
     } catch (e) {}
   }
+  window.addEventListener("popstate", () => {
+    fromPop = true;
+    try {
+      if (lb.open && !st().lb) lb.close();
+      if (dialog.open && !st().ficha) dialog.close();
+    } finally { fromPop = false; }
+  });
 
   function openVehicle(id, trigger) {
     const v = VEHICLES.find((x) => String(x.id) === String(id));
     if (!v) return;
-    current = v; setUrl(v);
+    current = v; pushFicha(v);
     document.title = `${title(v)} · Mendoza Automoción`;
     lastTrigger = trigger;
     const n = photos(v).length;
@@ -298,7 +315,11 @@
     $(".lightbox__count", lb).textContent = `${i + 1} / ${n}`;
     $$(".lightbox__nav", lb).forEach((b) => { b.hidden = n < 2; });
   }
-  function lbOpen() { lbShow(); lb.showModal(); }
+  function lbOpen() {
+    lbShow(); lb.showModal();
+    try { if (st().ficha && !st().lb) history.pushState({ ficha: st().ficha, lb: true }, "", location.href); } catch (e) {}
+  }
+  lb.addEventListener("close", () => { if (!fromPop && st().lb) history.back(); });
   const pct = (e) => { const r = lbImg.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100]; };
   lb.addEventListener("click", (e) => {
     if (e.target.closest(".lightbox__close")) lb.close();
@@ -342,7 +363,11 @@
     d.addEventListener("close", () => {
       if (d !== dialog) return;
       if (lastTrigger) lastTrigger.focus();
-      current = null; setUrl(null); document.title = baseTitle;
+      current = null; document.title = baseTitle;
+      if (fromPop) return;
+      if (st().lb) history.go(-2);
+      else if (st().ficha) history.back();
+      else setUrl(null);
     });
   });
 
