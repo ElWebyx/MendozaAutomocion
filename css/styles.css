@@ -1287,3 +1287,7 @@ body { background: var(--black); color: rgba(255, 255, 255, 0.86); }
   .vd { align-items: start !important; }
   .vd__media { position: sticky; top: 0; height: min(calc(100svh - 32px), 760px); }
 }
+.gallery__thumbs { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.gallery__thumbs::-webkit-scrollbar { height: 6px; }
+.gallery__thumbs::-webkit-scrollbar-track { background: transparent; }
+.gallery__thumbs::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 6px; }
